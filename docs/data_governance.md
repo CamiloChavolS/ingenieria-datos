@@ -6,13 +6,11 @@ El dataset de demostración es sintético y no representa tratamiento de datos p
 
 ## Inventario y propósito
 
-| Capa o dato | Uso del proyecto | Clasificación de demostración | Control aplicado |
-|---|---|---|---|
-| Bronze: cuentas, suscripciones, uso, soporte y churn | Conservar los archivos fuente y reconstruir transformaciones | Datos sintéticos de origen | Dataset BigQuery `bronze`; permisos de escritura solo para pipeline |
-| Silver: hechos consolidados por cliente | Limpieza, joins y variables para analítica/ML | Identificadores de cuenta | Acceso de pipeline; transformaciones dbt |
-| Gold: dimensiones, hecho y marts | Dashboard, KPIs y análisis segmentado | `account_id` y `account_name` restringidos | Policy tags en dimensión/hecho/mart; política de filas por país en tablas físicas |
-| Comentarios de churn enviados a Gemini | Etiquetar tema y sentimiento | Texto libre potencialmente identificable en otros contextos | Límite por registro/caracteres, enmascarado de correo/teléfono/URL y ejecución manual |
-| Artefacto del modelo | Inferencia del dashboard | Modelo serializado no público | Bucket privado; pipeline crea, runtime solo lee |
+1. **Bronze — fuentes originales:** conserva cuentas, suscripciones, uso, soporte y churn para reconstruir las transformaciones. Los datos son sintéticos; en BigQuery se guardan en `bronze` y solo el pipeline tiene permiso de escritura.
+2. **Silver — datos integrados:** limpia y consolida hechos por cliente para analítica y ML. Incluye identificadores de cuenta; el pipeline accede a esta capa y dbt aplica las transformaciones.
+3. **Gold — modelos de consumo:** reúne dimensiones, hechos y marts para el dashboard, los KPI y el análisis segmentado. En la arquitectura cloud propuesta, `account_id` y `account_name` tienen etiquetas de política de columna y las tablas físicas aplican filtros de filas por país.
+4. **Comentarios de churn para Gemini:** se procesan para clasificar tema y sentimiento. Como el texto libre podría identificar personas en otros contextos, el flujo limita registros y caracteres, enmascara patrones comunes de correo/teléfono/URL y requiere ejecución manual.
+5. **Artefacto del modelo:** se usa para la inferencia del dashboard y no se publica en el repositorio; en la arquitectura cloud propuesta vive en un bucket privado, donde el pipeline lo escribe y el runtime solo lo lee.
 
 ## Identidades y permisos
 

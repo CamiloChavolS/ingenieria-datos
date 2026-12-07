@@ -45,7 +45,7 @@ El proyecto integra el ciclo analítico completo para explorar preguntas como:
 
 En un negocio SaaS, un cliente que cancela puede reducir el ingreso recurrente y aumentar el costo de adquisición necesario para reemplazarlo. RavenStack organiza datos de cuentas, suscripciones, uso del producto, soporte y cancelaciones para entender **quién está activo, cuánto MRR está asociado a clientes activos, dónde se concentra el churn y qué señales podrían ayudar a priorizar una revisión de retención**.
 
-El objetivo de demostración es convertir archivos operacionales dispersos en información que se pueda consultar y discutir. El dashboard permite explorar segmentos; los marts Gold hacen reutilizables las métricas; y el clasificador muestra cómo se llevaría una estimación de riesgo a una interfaz. El proyecto no afirma que el modelo actual permita decidir qué clientes contactar: su validación es débil y el uso final depende de los objetivos, costos y contexto de la empresa.
+El objetivo de demostración es convertir archivos operacionales dispersos en información que se pueda consultar y discutir. El dashboard permite explorar segmentos; los marts (modelos analíticos preparados para responder preguntas de negocio) de Gold hacen reutilizables las métricas; y el clasificador muestra cómo se llevaría una estimación de riesgo a una interfaz. El proyecto no afirma que el modelo actual permita decidir qué clientes contactar: su validación es débil y el uso final depende de los objetivos, costos y contexto de la empresa.
 
 ### Secuencia de trabajo aplicada
 
@@ -60,10 +60,8 @@ El objetivo de demostración es convertir archivos operacionales dispersos en in
 
 ## Origen de los datos y extracción
 
-La fuente es **SaaS Subscription & Churn Analytics Dataset**, publicado por **Rivalytics en Kaggle** ([página del dataset](https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset)). Es un conjunto **sintético** que representa las operaciones de una empresa SaaS ficticia llamada RavenStack. Los CSV no llegan como una base analítica integrada: cada archivo describe una parte del negocio, usa su propia granularidad y debe relacionarse mediante claves.
+La fuente es **SaaS Subscription & Churn Analytics Dataset**, publicado por **Rivalytics en Kaggle** ([página del dataset](https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset)). Es un conjunto **sintético** que representa las operaciones de una empresa SaaS ficticia llamada RavenStack. Los CSV no llegan como una base analítica integrada, ya que cada archivo describe una parte del negocio, usa su propia granularidad y debe relacionarse mediante claves. Los archivo de origen, el qué representan y su grano principal son:
 
-| Archivo de origen | Qué representa | Grano principal |
-| --- | --- | --- |
 | `ravenstack_accounts.csv` | Perfil de cuenta: nombre, industria, país, plan y bandera de churn. | Una fila por cuenta (500). |
 | `ravenstack_subscriptions.csv` | Ciclos de suscripción, plan, fechas, MRR/ARR, upgrades y renovaciones. | Una fila por suscripción (5.000); una cuenta puede tener historial. |
 | `ravenstack_feature_usage.csv` | Actividad por funcionalidad, conteos, duración y errores. | Una fila por evento de uso. |
@@ -96,10 +94,8 @@ Las tres primeras etapas se vuelven a ejecutar manualmente cuando se actualizan 
 
 ### Arquitectura recomendada: PostgreSQL local + BigQuery en la nube
 
-La arquitectura usa dos entornos con propósitos distintos. **PostgreSQL local** permite desarrollar, cargar los CSV y validar el flujo con Docker Compose sin depender de una cuenta cloud. **BigQuery** es el destino analítico administrado previsto para la ejecución cloud, con los mismos conceptos Bronze, Silver y Gold mediante los targets de dbt. No existe replicación automática entre PostgreSQL y BigQuery: cada ejecución carga las fuentes en el destino seleccionado.
+La arquitectura usa dos entornos con propósitos distintos. **PostgreSQL local** permite desarrollar, cargar los CSV y validar el flujo con Docker Compose sin depender de una cuenta cloud. **BigQuery** es el destino analítico administrado previsto para la ejecución cloud, con los mismos conceptos Bronze, Silver y Gold mediante los targets de dbt. No existe replicación automática entre PostgreSQL y BigQuery, porque cada ejecución carga las fuentes en el destino seleccionado, El entorno, su flujo y propósito son:
 
-| Entorno | Flujo | Propósito |
-| --- | --- | --- |
 | Local | CSV → `src/ingestion.py` → PostgreSQL (`bronze`) → dbt (`silver`, `gold`) → Streamlit y entrenamiento | Desarrollo, exploración y ejecución de bajo costo en el equipo local. |
 | Cloud, preparado | CSV entregados como variables de archivo de GitLab → `src/ingestion_bigquery.py` → BigQuery (`bronze`) → dbt (`silver`, `gold`) → gobernanza, entrenamiento y Cloud Run | Demostrar una ruta cloud con servicios administrados, controles de acceso y despliegue privado. Requiere aprovisionamiento y credenciales reales. |
 
@@ -129,8 +125,8 @@ La configuración cloud está preparada en código, pero no se ha ejecutado cont
 
 ### Tecnologías y lenguajes
 
-| Tecnología o lenguaje | Uso en el proyecto |
-| --- | --- |
+La tecnología o lenguaje y su uso en el proyecto son:
+
 | **Python** | Extracción/carga de CSV, preparación de datos, entrenamiento e inferencia del modelo, conexión a PostgreSQL y aplicación Streamlit. |
 | **SQL** | Transformaciones dbt, limpieza, selección de la suscripción más reciente, agregaciones y marts analíticos. |
 | **PostgreSQL en Docker** | Base relacional local; Docker Compose levanta el contenedor `ravenstack_postgres` y su volumen persistente. |
@@ -204,17 +200,53 @@ Los tests dbt comprueban que las claves de dimensiones y el grano del hecho sean
 
 Los KPI usan la cuenta como unidad de análisis. En el dashboard se recalculan para la selección de industria, país y plan; en Gold se publican en `mart_executive_kpis` y se desglosan por industria o plan en los marts correspondientes.
 
-| KPI | Definición aplicada | Para qué sirve |
-| --- | --- | --- |
-| **Clientes totales** | Número de cuentas incluidas en el conjunto o filtro actual. | Establece la base del análisis. |
-| **Clientes activos** | Número de cuentas cuyo `is_active` es 1 (`is_churned` es 0). | Dimensiona la cartera que permanece activa. |
-| **Clientes con churn** | Número de cuentas cuyo `is_churned` es 1, según el `churn_flag` de la cuenta. | Cuantifica las cuentas marcadas como churn en el snapshot analizado. |
-| **Tasa de churn (%)** | `clientes con churn / clientes totales × 100`. | Compara la proporción de cuentas churned entre segmentos. |
-| **Tasa de retención (%)** | `clientes activos / clientes totales × 100`. | Mide la proporción de cuentas que permanecen activas; en este snapshot complementa la tasa de churn. |
-| **MRR activo** | Suma del MRR de la suscripción más reciente de las cuentas activas. | Cuantifica el ingreso mensual recurrente asociado a la cartera activa. |
-| **MRR activo promedio** | MRR activo dividido por el número de cuentas activas; Gold promedia el MRR de las cuentas activas. | Compara el ingreso recurrente promedio por cuenta activa. |
+1. **Clientes totales:** Es el número de cuentas incluidas en el conjunto o filtro actual, y establece la base del análisis.
+2. **Clientes activos:** Es el número de cuentas cuyo `is_active` es 1 (`is_churned` es 0), y dimensiona la cartera que permanece activa.
+3. **Clientes con churn:** Número de cuentas cuyo `is_churned` es 1, según el `churn_flag` de la cuenta, y cuantifica las cuentas marcadas como churn en el snapshot analizado.
+4. **Tasa de churn (%):** `clientes con churn / clientes totales × 100`, y compara la proporción de cuentas churned entre segmentos.
+5. **Tasa de retención (%):** `clientes activos / clientes totales × 100`, y mide la proporción de cuentas que permanecen activas; en este snapshot complementa la tasa de churn.
+6. **MRR activo:** Suma del MRR de la suscripción más reciente de las cuentas activas, y cuantifica el ingreso mensual recurrente asociado a la cartera activa.
+7. **MRR activo promedio:** MRR activo dividido por el número de cuentas activas; Gold promedia el MRR de las cuentas activas, y compara el ingreso recurrente promedio por cuenta activa.
 
-**Alcance:** churn y retención aquí son proporciones del estado registrado en los datos, no tasas de cancelación por mes o cohorte. Para análisis temporal se necesitarían fechas de observación, una ventana de medición y definiciones de elegibilidad acordadas con negocio.
+
+**Alcance:** El churn y la retención aquí son proporciones del estado registrado en los datos, no tasas de cancelación por mes o cohorte. Para análisis temporal se necesitarían fechas de observación, una ventana de medición y definiciones de elegibilidad acordadas con negocio.
+
+## Resultados e interpretación del proyecto
+
+Esta sección interpreta la ejecución de referencia para responder al propósito del portafolio: demostrar cómo un profesional de datos convierte fuentes operacionales en métricas, las presenta a negocio y evalúa con criterio si un modelo puede apoyar una decisión. Los resultados corresponden al dataset sintético de Rivalytics y al snapshot procesado; no describen una empresa real.
+
+### Resultado del flujo de datos
+
+La ingesta local cargó cinco CSV a Bronze: 500 cuentas, 5.000 suscripciones, 25.000 registros de uso, 2.000 tickets y 600 eventos de churn. El pipeline dbt se ejecutó con 14 modelos y sus 22 pruebas pasaron en la ejecución de referencia. Silver consolidó las fuentes con una fila por cuenta para el análisis; seleccionar la suscripción más reciente y agregar uso/tickets antes de unirlos evita multiplicar clientes y sobreestimar ingresos. Gold publicó modelos dimensionales y marts reutilizables para que las métricas tengan definiciones consistentes entre consultas y dashboard.
+
+**Lectura de ingeniería:** el resultado demuestra un trayecto reproducible desde archivos sin integrar hasta tablas analíticas verificadas, con separación de responsabilidades, granularidad explícita y cargas repetibles. Los conteos confirman que las fuentes se procesaron; por sí solos no prueban que cada campo tenga calidad empresarial, por lo que la validación continua de reglas y valores sigue siendo necesaria.
+
+### Hallazgos descriptivos de negocio
+
+1. **Cuentas analizadas:** 500 cuentas en el snapshot, que constituyen el universo disponible para este corte del dataset.
+2. **Cuentas activas:** 390 (78 %), según el indicador de actividad registrado en los datos.
+3. **Cuentas con churn:** 110 (22 %), marcadas como churn en el snapshot. Esta proporción describe el estado registrado y no una tasa mensual.
+4. **MRR activo agregado:** 1.002.951 unidades monetarias del dataset, asociado a las cuentas activas según la suscripción más reciente seleccionada por cuenta. La fuente no especifica una moneda real de negocio.
+
+El 22 % describe la proporción de cuentas marcadas con churn en este conjunto; **no es una tasa mensual ni una probabilidad futura**. El MRR activo dimensiona el ingreso recurrente asociado a las cuentas activas de este corte, pero no equivale a ingresos reconocidos ni a una serie financiera histórica. Para una decisión empresarial, primero se acordarían la definición de cliente activo, fecha de observación, ventana de churn, moneda y reglas de suscripción vigente.
+
+El dashboard permite segmentar estos indicadores por industria, país y plan. Esos cortes sirven para formular preguntas —por ejemplo, dónde conviene investigar una mayor concentración de cancelaciones—, pero no para concluir que una industria o plan causa churn. La exportación está agrupada en 171 combinaciones; varias pueden representar pocos clientes, así que toda comparación debe acompañarse del tamaño del segmento y evitar priorizar grupos con denominadores pequeños.
+
+### Evaluación del modelo y decisión de negocio
+
+En la partición holdout de referencia (100 cuentas), el modelo obtuvo accuracy 0,52, precision de churn 0,067, recall de churn 0,091 y ROC-AUC 0,427. El accuracy no es una señal suficiente: 78 de las 100 cuentas holdout no tenían churn, por lo que una regla trivial que predijera siempre la clase mayoritaria acertaría 0,78. Además, el recall indica que el modelo detectó alrededor de 2 de los 22 casos churn de esa partición; su ROC-AUC está por debajo de 0,5 en esa muestra.
+
+**Conclusión profesional:** el modelo actual no aporta una señal predictiva fiable y no debe usarse para elegir clientes reales ni para automatizar acciones de retención. El valor de esta etapa es mostrar el ciclo correcto de ciencia de datos: definir el target, separar entrenamiento y evaluación, reportar métricas por clase y detener una conclusión operativa cuando la evidencia no la respalda.
+
+### Recomendaciones para una siguiente iteración
+
+1. **Acordar la pregunta de negocio:** definir si se busca detectar churn próximo, priorizar casos para revisión o estimar ingreso en riesgo; fijar horizonte temporal y costos de falsos positivos/falsos negativos.
+2. **Revisar las etiquetas y la temporalidad:** verificar que el target represente cancelaciones posteriores a la fecha de predicción y que las variables solo incluyan información disponible en ese momento. Evitar fuga de información entre eventos y variables.
+3. **Fortalecer la evaluación:** comparar con una línea base, usar validación temporal y repetida, mostrar matriz de confusión, precision-recall, calibración e intervalos o variabilidad entre particiones.
+4. **Convertir segmentos en hipótesis:** revisar tamaños de muestra, cambios por período y posibles factores de confusión antes de recomendar una intervención. Medir cualquier política de retención con un experimento o grupo de comparación.
+5. **Operar un resultado verificable:** definir métricas de calidad de datos, monitorear cambios de distribución y reevaluar el modelo antes de cualquier uso real.
+
+En conjunto, el resultado del proyecto es una demostración de criterio analítico además de implementación: los KPI describen el snapshot, el pipeline conserva una ruta trazable hasta Gold y la evaluación negativa del modelo se comunica como una limitación accionable, no se oculta ni se presenta como éxito predictivo.
 
 ## Dashboard y analítica
 

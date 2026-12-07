@@ -94,6 +94,15 @@
     .flow span { padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #0e1a2b; }
     .flow b { color: var(--mint); }
     .details { margin-top: 14px; padding: 18px; }
+    .results { margin-top: 20px; padding: 22px; }
+    .results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; margin-top: 16px; }
+    .result-card { padding: 17px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-soft); }
+    .result-card h3 { margin: 0 0 9px; font-size: 15px; }
+    .result-card p, .result-card li { color: #c2d0e0; font-size: 13px; }
+    .result-card p { margin: 8px 0; }
+    .result-highlight { color: var(--mint); font-size: 21px; font-weight: 750; }
+    .result-callout { margin-top: 14px; padding: 14px 16px; border-left: 3px solid var(--blue); border-radius: 7px; background: #14273a; color: #d7e7fa; font-size: 13px; }
+    .results-link { margin-top: 15px; font-size: 13px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid #26374d; text-align: right; white-space: nowrap; }
@@ -104,6 +113,7 @@
     @media (max-width: 820px) {
       .kpis { grid-template-columns: repeat(2, 1fr); }
       .charts, .model-grid { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
       .model-stats { grid-template-columns: repeat(2, 1fr); }
       .toplinks { gap: 10px; }
     }
@@ -124,8 +134,8 @@
     <nav class="topbar" aria-label="Navegación principal">
       <div class="brand"><div class="logo" aria-hidden="true">R</div><span>RAVENSTACK</span></div>
       <div class="toplinks">
-        <a href="https://github.com/camilochavolsandoval/ingenieria-datos">Código fuente</a>
-        <a href="data_governance.md">Gobernanza</a>
+        <a href="https://github.com/CamiloChavolS/ingenieria-datos">Código fuente</a>
+        <a href="https://github.com/CamiloChavolS/ingenieria-datos/blob/main/docs/data_governance.md">Gobernanza</a>
         <span>Camilo Chavol Sandoval</span>
       </div>
     </nav>
@@ -134,8 +144,8 @@
       <h1>Entender el churn.<br><span>Proteger el ingreso.</span></h1>
       <p class="lede">Plataforma analítica SaaS que transforma datos operacionales en KPIs y señales exploratorias de riesgo. Este panel público es una instantánea agregada; no necesita una base de datos, Docker, credenciales ni APIs para mostrarse.</p>
       <div class="hero-actions">
-        <a class="button primary" href="https://github.com/camilochavolsandoval/ingenieria-datos">Explorar el proyecto</a>
-        <a class="button" href="data_governance.md">Ver controles de datos</a>
+        <a class="button primary" href="https://github.com/CamiloChavolS/ingenieria-datos/blob/main/README.md">Explorar el proyecto</a>
+        <a class="button" href="https://github.com/CamiloChavolS/ingenieria-datos/blob/main/docs/data_governance.md">Ver controles de datos</a>
       </div>
       <div class="status"><span class="dot"></span> Demo estática · datos sintéticos agregados · sin servicios externos</div>
     </div>
@@ -163,6 +173,38 @@
       <section class="card chart-card"><div class="card-head"><h3>Cartera por país</h3><span class="subtle">Clientes activos</span></div><div id="country-chart" class="chart-list"></div></section>
     </div>
 
+    <section class="card results" aria-labelledby="results-title">
+      <div class="section-title">
+        <div><h2 id="results-title">Resultados y lectura profesional</h2><p>Hallazgos del snapshot completo: qué indican los datos, qué decisiones podrían orientar y qué no permiten concluir. Los filtros interactúan con los KPI superiores y los gráficos.</p></div>
+      </div>
+      <div class="results-grid">
+        <article class="result-card">
+          <h3>Estado de la cartera</h3>
+          <div id="result-kpis"></div>
+          <p>El churn representa cuentas marcadas como canceladas en este snapshot; no es una tasa mensual ni una predicción.</p>
+        </article>
+        <article class="result-card">
+          <h3>Resultado de ingeniería</h3>
+          <p>Se ingirieron cinco fuentes operacionales en Bronze y se transformaron por capas hasta Silver y Gold.</p>
+          <p>La ejecución local de referencia produjo <strong>14 modelos dbt</strong> y pasó <strong>22 pruebas</strong> de claves, nulidad y relaciones.</p>
+          <p>La granularidad de una fila por cuenta evita inflar conteos e ingresos al integrar suscripciones, uso y soporte.</p>
+        </article>
+        <article class="result-card">
+          <h3>Lectura para negocio</h3>
+          <p>El MRR activo dimensiona el ingreso recurrente asociado a las cuentas activas y a la suscripción más reciente seleccionada por cuenta.</p>
+          <p>Los cortes por industria, país y plan ayudan a priorizar preguntas de investigación. Una diferencia entre segmentos no demuestra que el segmento cause churn.</p>
+        </article>
+        <article class="result-card">
+          <h3>Qué muestra el modelo</h3>
+          <div id="result-model"></div>
+          <p>El rendimiento actual no respalda decisiones automatizadas de retención. Se necesita revisar etiquetas, temporalidad y variables antes de entrenar una versión para uso operativo.</p>
+          <ul><li>Validar que las variables existan antes del churn.</li><li>Evaluar por período y contrastar con una línea base.</li><li>Acordar umbral y costo de errores con negocio.</li></ul>
+        </article>
+      </div>
+      <div class="result-callout"><strong>Conclusión:</strong> el principal resultado es una ruta reproducible desde CSV operacionales hasta KPIs y evaluación de ML. El análisis describe este dataset sintético; antes de actuar, las métricas deben contrastarse con el período, la población, los objetivos y los costos del negocio real.</div>
+      <div class="results-link"><a href="https://github.com/CamiloChavolS/ingenieria-datos#resultados-e-interpretacion-del-proyecto">Leer el análisis detallado, la metodología y las recomendaciones en el README →</a></div>
+    </section>
+
     <div class="grid model-grid">
       <section class="card model-card">
         <h3>Modelo de churn: evaluación honesta</h3>
@@ -189,7 +231,7 @@
   <footer><div class="shell footer-row"><span>RavenStack · proyecto personal de Camilo Chavol Sandoval</span><span>Fuente sintética: River @ Rivalytics · <a href="https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset">Kaggle</a></span></div></footer>
 
   <script>
-    const money = value => new Intl.NumberFormat("es-CL", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value || 0);
+    const money = value => `${new Intl.NumberFormat("es-CL", { maximumFractionDigits: 0 }).format(value || 0)} u.m.`;
     const number = value => new Intl.NumberFormat("es-CL", { maximumFractionDigits: 0 }).format(value || 0);
     const pct = value => `${Number(value || 0).toFixed(1).replace(".", ",")}%`;
     const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -272,6 +314,12 @@
       document.querySelector("#model-stats").innerHTML = stats.map(([label, value]) =>
         `<div class="model-stat"><b>${value}</b><span>${label}</span></div>`
       ).join("");
+      document.querySelector("#result-model").innerHTML = `<p class="result-highlight">ROC-AUC ${Number(metrics.roc_auc).toFixed(3).replace(".", ",")}</p><p>Recall de churn ${pct(100 * metrics.churn_recall)} y precisión ${pct(100 * metrics.churn_precision)} en la partición holdout.</p>`;
+    }
+
+    function renderResults() {
+      const kpis = snapshot.kpis;
+      document.querySelector("#result-kpis").innerHTML = `<p class="result-highlight">${pct(kpis.churn_rate_pct)} de churn</p><p>${number(kpis.churned)} de ${number(kpis.customers)} cuentas marcadas con churn; ${number(kpis.active)} siguen activas (${pct(100 * kpis.active / kpis.customers)}).</p><p>MRR activo: <strong>${money(kpis.active_mrr)}</strong></p>`;
     }
 
     function render() {
@@ -300,6 +348,7 @@
         populateFilter("#country-filter", "country", "Todos");
         populateFilter("#plan-filter", "plan_tier", "Todos");
         renderModel();
+        renderResults();
         render();
       })
       .catch(error => {
