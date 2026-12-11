@@ -151,7 +151,7 @@ def filtered_data(data, industry, country, plan):
     return result
 
 
-st.title("📊 RavenStack: SaaS Churn Intelligence")
+st.title("📊 RavenStack: Plataforma de Datos y Analítica SaaS usando Pipeline")
 st.caption("Analítica de clientes y predicción de riesgo para negocios SaaS.")
 
 try:

@@ -4,9 +4,9 @@
 
 Este runbook opera únicamente la demo estática de `docs/`, publicada en GitHub Pages. El flujo no inicia PostgreSQL, Docker, Streamlit ni servicios cloud. El workflow `.github/workflows/deploy-pages.yml` valida el HTML y el JSON agregado, prepara el artefacto y lo publica con GitHub Actions.
 
-- Repositorio: `CamiloChavolS/ingenieria-datos`
+- Repositorio: `CamiloChavolS/ravenstack-saas-data-platform`
 - Rama de producción: `main`
-- URL: <https://camilochavols.github.io/ingenieria-datos/>
+- URL: <https://camilochavols.github.io/ravenstack-saas-data-platform/>
 - Artefacto fuente: carpeta `docs/`
 - Workflow: **Actions → Deploy portfolio to GitHub Pages**
 

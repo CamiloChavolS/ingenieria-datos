@@ -1,7 +1,7 @@
-# RavenStack: SaaS Churn Intelligence
+# RavenStack: Plataforma de Datos y Analítica SaaS usando Pipeline
 
 **Autor:** Camilo Chavol Sandoval  
-**GitHub:** [@camilochavolsandoval](https://github.com/camilochavolsandoval)  
+**GitHub:** [@CamiloChavolS](https://github.com/CamiloChavolS)  
 **Formación:** Ingeniero Civil Informático
 
 **Tipo de proyecto:** proyecto personal de portafolio, creado como demostración integral de mis habilidades. El dataset es externo y se atribuye a Rivalytics; el diseño del pipeline, las transformaciones, el modelo y la aplicación corresponden a este proyecto.
@@ -28,7 +28,7 @@ Para previsualizarlo sin Docker en el equipo de desarrollo:
 python -m http.server 8000 --directory docs
 ```
 
-Luego abre `http://localhost:8000`. La demo ya está publicada en [GitHub Pages](https://camilochavols.github.io/ingenieria-datos/). El despliegue automatizado está definido en `.github/workflows/deploy-pages.yml`: valida la página y el JSON, empaqueta `docs/` y lo publica cuando se suben cambios pertinentes a `main`. Para usar este workflow, en **Settings → Pages → Build and deployment → Source** se debe seleccionar **GitHub Actions**. Los procedimientos de publicación, diagnóstico y rollback están en [`docs/runbook_deployment.md`](docs/runbook_deployment.md). La demo pública no requiere que el reclutador inicie sesión.
+Luego abre `http://localhost:8000`. La demo está publicada en [GitHub Pages](https://camilochavols.github.io/ravenstack-saas-data-platform/). El despliegue automatizado está definido en `.github/workflows/deploy-pages.yml`: valida la página y el JSON, empaqueta `docs/` y lo publica cuando se suben cambios pertinentes a `main`. Para usar este workflow, en **Settings → Pages → Build and deployment → Source** se debe seleccionar **GitHub Actions**. Los procedimientos de publicación, diagnóstico y rollback están en [`docs/runbook_deployment.md`](docs/runbook_deployment.md). La demo pública no requiere que el reclutador inicie sesión.
 
 > **Estado del modelo:** en la última ejecución local, el ROC-AUC holdout fue **0,4272** (100 cuentas: 78 sin churn y 22 con churn); el recall de churn fue **0,09**. Con los datos y variables actuales el modelo no demuestra capacidad predictiva fiable. Las predicciones son exploratorias: deben evaluarse según el contexto, la población y el período analizados, el objetivo de negocio y el costo relativo de falsos positivos y falsos negativos. El umbral 0,5 del simulador es inicial, no validado para una decisión de negocio.
 
@@ -339,7 +339,7 @@ La ejecución requiere `GCP_PROJECT_ID`, `GCP_LOCATION` y `GEMINI_MODEL` en `.en
 - Preparar una ruta GitLab CI/CD con validaciones de Python/dbt y Terraform, más trabajos manuales para BigQuery, enriquecimiento generativo y Cloud Run.
 - Diseñar autenticación GitLab–Google Cloud mediante OIDC/Workload Identity Federation y cuentas de servicio separadas por responsabilidad, evitando llaves permanentes en el repositorio.
 - Declarar con Terraform datasets BigQuery, bucket privado del modelo, Artifact Registry, IAM, taxonomía y policy tag; aplicar controles de columna y acceso por filas después de materializar los datos.
-- Preparar publicación manual desde la rama principal de GitLab al repositorio público `camilochavolsandoval/ingenieria-datos`; el job comprueba la cuenta, crea el repositorio público si no existe y luego publica sin forzar el historial.
+- Preparar publicación manual desde la rama principal de GitLab al repositorio público `CamiloChavolS/ravenstack-saas-data-platform`; el job comprueba la cuenta, crea el repositorio público si no existe y luego publica sin forzar el historial.
 
 Estas piezas son plantillas preparadas y revisables. No demuestran todavía un pipeline cloud ejecutado, recursos desplegados ni publicación completada; eso requiere las cuentas, permisos, variables protegidas y ejecuciones indicadas en la sección de configuración.
 
@@ -449,6 +449,6 @@ La ejecucion cloud reutiliza el mismo flujo de enriquecimiento descrito en la se
 
 El inventario, la clasificacion, el mapa de identidades y las obligaciones previas a produccion se documentan en [docs/data_governance.md](docs/data_governance.md).
 
-El trabajo manual `publish_public_github` publica la rama principal de GitLab en `https://github.com/camilochavolsandoval/ingenieria-datos`. Antes del primer push, comprueba que `GITHUB_MIRROR_TOKEN` pertenece a esa cuenta y crea el repositorio como publico si aun no existe; no inicializa commits ni fuerza ni borra ramas. En GitLab configura `GITHUB_MIRROR_TOKEN` como variable protegida y enmascarada con alcance para crear repositorios publicos y escribir contenido (`public_repo` en un token clasico), y `PUBLISH_GITHUB=true`. `GITHUB_REPOSITORY_URL` es opcional y, si se define, debe coincidir con el destino anterior. El primer push requiere una rama principal disponible en GitLab; futuras sincronizaciones requieren que GitHub no tenga commits divergentes y que sus reglas de proteccion permitan el push del token.
+El trabajo manual `publish_public_github` publica la rama principal de GitLab en `https://github.com/CamiloChavolS/ravenstack-saas-data-platform`. Antes del primer push, comprueba que `GITHUB_MIRROR_TOKEN` pertenece a esa cuenta y crea el repositorio como público si aún no existe; no inicializa commits ni fuerza ni borra ramas. En GitLab configura `GITHUB_MIRROR_TOKEN` como variable protegida y enmascarada con alcance para crear repositorios públicos y escribir contenido (`public_repo` en un token clásico), y `PUBLISH_GITHUB=true`. `GITHUB_REPOSITORY_URL` es opcional y, si se define, debe coincidir con el destino anterior. El primer push requiere una rama principal disponible en GitLab; futuras sincronizaciones requieren que GitHub no tenga commits divergentes y que sus reglas de protección permitan el push del token.
 
 Para habilitar los trabajos de nube, crea un proyecto GCP con facturación y aplica la infraestructura revisada en `terraform/`. Configura en GitLab las variables `GCP_PROJECT_ID`, `GCP_PROJECT_NUMBER`, `GCP_REGION`, `BQ_LOCATION`, `GCP_WIF_POOL`, `GCP_WIF_PROVIDER`, `GCP_PIPELINE_SERVICE_ACCOUNT`, `GCP_DEPLOY_SERVICE_ACCOUNT`, `CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT`, `MODEL_BUCKET`, `AR_REPOSITORY`, `CLOUD_RUN_SERVICE`, `GOVERNANCE_GROUP`, `GOVERNANCE_COUNTRY`, `BQ_ACCOUNT_ID_POLICY_TAG`, `AI_MAX_RECORDS`, `ENABLE_GENAI_DASHBOARD`, `RUN_CLOUD_PIPELINE`, `RUN_GENAI` y `DEPLOY_CLOUD_RUN`. Los trabajos usan `GCP_PIPELINE_SERVICE_ACCOUNT` para ingesta, dbt, Gemini y entrenamiento; `GCP_DEPLOY_SERVICE_ACCOUNT` se reserva para Cloud Run y Cloud Build. Los outputs de Terraform proporcionan project number, pool, provider, policy tag y bucket. Para Gemini, define `GCP_LOCATION` y `GEMINI_MODEL`. Para la publicación, configura `GITHUB_MIRROR_TOKEN` protegido/enmascarado con los permisos indicados arriba y `PUBLISH_GITHUB=true`; el job crea el repositorio público si no existe. `GITHUB_REPOSITORY_URL` es opcional y debe apuntar al destino acordado. Define `gitlab_project_path` y `gitlab_protected_ref` con los valores reales. No subas `.env`, `terraform.tfvars`, estado de Terraform ni credenciales al repositorio.

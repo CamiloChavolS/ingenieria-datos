@@ -9,8 +9,8 @@ publish_public_github:
     - |
       set +x
       test -n "$GITHUB_MIRROR_TOKEN" || { echo "Falta GITHUB_MIRROR_TOKEN."; exit 1; }
-      repository_owner="camilochavolsandoval"
-      repository_name="ingenieria-datos"
+      repository_owner="CamiloChavolS"
+      repository_name="ravenstack-saas-data-platform"
       repository_url="https://github.com/$repository_owner/$repository_name.git"
       if [ -n "${GITHUB_REPOSITORY_URL:-}" ] && [ "$GITHUB_REPOSITORY_URL" != "$repository_url" ]; then
         echo "GITHUB_REPOSITORY_URL debe apuntar a $repository_owner/$repository_name."
@@ -23,8 +23,8 @@ publish_public_github:
       set +e
       user_status=$(curl --silent --show-error --output /tmp/github-user.json --write-out '%{http_code}' --header "$(sed -n '1p' "$api_headers")" --header "$(sed -n '2p' "$api_headers")" --header "$(sed -n '3p' "$api_headers")" https://api.github.com/user)
       set -e
-      if [ "$user_status" != "200" ] || ! grep -Eq '"login"[[:space:]]*:[[:space:]]*"camilochavolsandoval"' /tmp/github-user.json; then
-        echo "El token debe pertenecer a la cuenta camilochavolsandoval."
+      if [ "$user_status" != "200" ] || ! grep -Eq '"login"[[:space:]]*:[[:space:]]*"CamiloChavolS"' /tmp/github-user.json; then
+        echo "El token debe pertenecer a la cuenta CamiloChavolS."
         exit 1
       fi
       set +e
@@ -32,7 +32,7 @@ publish_public_github:
       set -e
       if [ "$repo_status" = "404" ]; then
         set +e
-        create_status=$(curl --silent --show-error --output /tmp/github-create.json --write-out '%{http_code}' --request POST --header "$(sed -n '1p' "$api_headers")" --header "$(sed -n '2p' "$api_headers")" --header "$(sed -n '3p' "$api_headers")" --header 'Content-Type: application/json' --data "{\"name\":\"$repository_name\",\"description\":\"RavenStack: plataforma de analitica y prediccion de churn SaaS\",\"private\":false,\"auto_init\":false}" https://api.github.com/user/repos)
+        create_status=$(curl --silent --show-error --output /tmp/github-create.json --write-out '%{http_code}' --request POST --header "$(sed -n '1p' "$api_headers")" --header "$(sed -n '2p' "$api_headers")" --header "$(sed -n '3p' "$api_headers")" --header 'Content-Type: application/json' --data "{\"name\":\"$repository_name\",\"description\":\"RavenStack: Plataforma de Datos y Analitica SaaS usando Pipeline\",\"private\":false,\"auto_init\":false}" https://api.github.com/user/repos)
         set -e
         if [ "$create_status" != "201" ]; then
           echo "No se pudo crear el repositorio publico (HTTP $create_status). Revisa el token y los permisos de creacion de repositorios."
