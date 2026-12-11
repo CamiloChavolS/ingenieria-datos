@@ -28,7 +28,8 @@
     }
     a { color: var(--mint); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .shell { width: min(1440px, calc(100% - 72px)); margin: 0 auto; }
+    .shell { width: min(1180px, calc(100% - 36px)); margin: 0 auto; }
+    header.shell { width: min(1440px, calc(100% - 72px)); }
     header { padding: 26px 0 44px; }
     .topbar, .brand, .toplinks, .eyebrow, .card-head, .filter-head, .footer-row {
       display: flex; align-items: center;
@@ -45,7 +46,7 @@
     .hero { max-width: 100%; padding-top: 58px; }
     h1 { margin: 14px 0 14px; font-size: clamp(38px, 6vw, 68px); line-height: 1.03; letter-spacing: -.045em; }
     h1 .title-main { color: var(--text); display: inline-block; font-size: min(30px, calc((100vw - 44px) / 18)); white-space: nowrap; }
-    h1 .title-accent { color: var(--mint); }
+    h1 .title-accent { color: var(--mint); display: inline-block; font-size: clamp(10px, 2.4vw, 46px); white-space: nowrap; }
     .lede { margin: 0; max-width: 100%; color: #b5c5d9; font-size: 14px; }
     .intro-steps { display: grid; gap: 10px; max-width: 100%; margin: 15px 0 0; padding-left: 24px; color: #c3d1e2; font-size: 14px; }
     .intro-steps > li::marker { color: var(--mint); font-weight: 750; }
@@ -124,7 +125,9 @@
       .toplinks { gap: 10px; }
     }
     @media (max-width: 520px) {
-      .shell { width: min(100% - 22px, 1440px); }
+      .shell { width: min(100% - 22px, 1180px); }
+      header.shell { width: min(100% - 22px, 1440px); }
+      h1 .title-accent { font-size: calc((100vw - 22px) / 31); }
       header { padding-bottom: 28px; }
       .hero { padding-top: 42px; }
       .filter-grid { grid-template-columns: 1fr; }
@@ -144,7 +147,7 @@
       </div>
     </nav>
     <div class="hero">
-      <h1><span class="title-main">Del Dato Crudo a las Métricas Claras</span><br><span class="title-accent">Inteligencia de Suscripciones<br>y Retención de clientes en SaaS</span></h1>
+      <h1><span class="title-main">Del Dato Crudo a las Métricas Claras</span><br><span class="title-accent">Inteligencia de Suscripciones y Retención de clientes en SaaS</span></h1>
       <p class="lede">Este proyecto integra un pipeline de datos y un modelo exploratorio de <em>churn</em>, entrenado y evaluado con los datos procesados. A partir de cinco tablas sintéticas de suscripciones, uso y soporte en SaaS, busca mostrar cómo un flujo de trabajo de datos permite monitorear la retención y el MRR para orientar análisis e hipótesis de negocio, con la salvedad de que sus resultados actuales son demostrativos y no deben guiar decisiones reales. Lo desarrollé mediante los siguientes pasos:</p>
       <ol class="intro-steps">
         <li>Partí del dataset sintético <a href="https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset">SaaS Subscription &amp; Churn Analytics</a>, publicado por Rivalytics en Kaggle como cinco archivos CSV.</li>
