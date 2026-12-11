@@ -284,6 +284,10 @@ This dataset is fully synthetic and distributed under a permissive MIT-like lice
 
 You may use or remix it for learning, research, or portfolio purposes, but \*\*you must credit the dataset author: River @ Rivalytics.\*\*
 
+## Nota sobre la licencia publicada en Kaggle
+
+La [página del dataset en Kaggle](https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset) muestra **MIT** y enlaza un texto cuyo aviso de copyright nombra a Mark Otto y Andrew Fong. Este aviso se reproduce como aparece en el enlace de licencia; no significa que esas personas sean autoras del dataset. La atribución del dataset indicada por su publicación y por esta descripción es **River @ Rivalytics**. Antes de redistribuir los CSV, conserva el aviso y la licencia aplicables y consulta al publicador si necesitas resolver la diferencia de atribución. Los CSV fuente no se incluyen en este repositorio.
+
 
 
 

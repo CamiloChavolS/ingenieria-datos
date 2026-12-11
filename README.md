@@ -72,6 +72,12 @@ La fuente es **SaaS Subscription & Churn Analytics Dataset**, publicado por **Ri
 | `ravenstack_support_tickets.csv` | Solicitudes, prioridad, resolución y satisfacción. | Una fila por ticket. |
 | `ravenstack_churn_events.csv` | Eventos de churn, fecha, motivo, reembolsos y reactivaciones. | Una fila por evento (600); una cuenta puede tener varios. |
 
+### Licencia y atribución del dataset
+
+El dataset se atribuye a **River @ Rivalytics** y se enlaza a su [publicación en Kaggle](https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset). La página de Kaggle muestra la licencia **MIT**; el texto al que enlaza incluye avisos de copyright de Mark Otto y Andrew Fong. Esos nombres se conservan como parte del aviso enlazado, pero este proyecto no los presenta como autores del dataset. El README de origen, por su parte, describe la licencia como “MIT-like” y pide dar crédito a River @ Rivalytics.
+
+Para evitar redistribuir los CSV con un aviso ambiguo, los archivos de datos no se incluyen en este repositorio: `.gitignore` excluye `data/*.csv` y `data/*.parquet`. Esta documentación mantiene la atribución y el enlace al origen; no sustituye la licencia publicada por el titular ni confirma por sí sola derechos adicionales de redistribución.
+
 ### Qué hice con los datos en bruto
 
 Partí de los cinco archivos CSV originales ubicados en `data/`. **La extracción y carga implementadas** están en `src/ingestion.py`: el script localiza los archivos, los lee con pandas, crea el esquema `bronze` si hace falta y carga cada CSV en su tabla PostgreSQL correspondiente. La conexión usa `.env` y las rutas se calculan desde la ubicación del script, no desde la carpeta actual de la terminal.
