@@ -45,7 +45,10 @@
     .hero { max-width: 760px; padding-top: 58px; }
     h1 { margin: 14px 0 14px; font-size: clamp(38px, 6vw, 68px); line-height: 1.03; letter-spacing: -.045em; }
     h1 span { color: var(--mint); }
-    .lede { margin: 0; max-width: 690px; color: #b5c5d9; font-size: 17px; }
+    .lede { margin: 0; max-width: 760px; color: #b5c5d9; font-size: 17px; }
+    .intro-steps { display: grid; gap: 10px; max-width: 760px; margin: 15px 0 0; padding-left: 24px; color: #c3d1e2; font-size: 14px; }
+    .intro-steps > li::marker { color: var(--mint); font-weight: 750; }
+    .intro-steps ul { display: grid; gap: 4px; margin: 7px 0 0; padding-left: 20px; color: #aebfd3; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
     .button { padding: 10px 15px; border: 1px solid var(--line); border-radius: 10px; color: var(--text); background: #101d2e; font-size: 13px; font-weight: 650; }
     .button.primary { border-color: transparent; background: var(--mint); color: #07141b; }
@@ -141,8 +144,20 @@
     </nav>
     <div class="hero">
       <div class="eyebrow"><span class="dot"></span> Portafolio 3 en 1 · Ingeniería, análisis y ciencia de datos</div>
-      <h1>De datos operacionales a decisiones de negocio.</span></h1>
-      <p class="lede">Proyecto personal de portafolio que parte del dataset sintético <a href="https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset">SaaS Subscription &amp; Churn Analytics</a>, publicado por Rivalytics en Kaggle como cinco archivos CSV. Ingiere esos datos con Python en PostgreSQL, ejecutado localmente con Docker, y los transforma con <strong>dbt</strong> (<em>data build tool</em>) mediante la arquitectura Medallón: Bronze (datos de origen), Silver (datos limpios e integrados) y Gold (modelos dimensionales y métricas de negocio). Gold alimenta KPIs y un dashboard interactivo; además, el proyecto entrena y evalúa un modelo exploratorio de churn, comunicando sus limitaciones. Esta página pública muestra resultados agregados y puede visitarse sin ejecutar Docker ni conectarse a PostgreSQL; el pipeline y la aplicación completa corresponden al entorno local.</p>
+      <h1>De datos operacionales<br><span>a decisiones de negocio</span></h1>
+      <p class="lede">Este es un proyecto personal de portafolio. Lo desarrollé en estos pasos:</p>
+      <ol class="intro-steps">
+        <li>Partí del dataset sintético <a href="https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset">SaaS Subscription &amp; Churn Analytics</a>, publicado por Rivalytics en Kaggle como cinco archivos CSV.</li>
+        <li>Cargué los datos con Python en PostgreSQL, que ejecuté localmente con Docker. Después los transformé con <strong>dbt</strong> (<em>data build tool</em>) siguiendo la arquitectura Medallón:
+          <ul>
+            <li><strong>Bronze:</strong> conserva los datos tal como llegan.</li>
+            <li><strong>Silver:</strong> limpia e integra los datos.</li>
+            <li><strong>Gold:</strong> contiene modelos dimensionales y métricas de negocio (KPIs), que alimentan el dashboard interactivo.</li>
+          </ul>
+        </li>
+        <li>Entrené un modelo para estimar qué clientes podrían cancelar su suscripción y evalué qué tan acertadas son esas estimaciones. Sus resultados actuales son débiles, así que es exploratorio y no debe guiar decisiones reales.</li>
+        <li>La demo pública presenta resultados agregados y se puede visitar sin ejecutar Docker ni conectarse a PostgreSQL. El pipeline y la aplicación completa funcionan en el entorno local.</li>
+      </ol>
       <div class="hero-actions">
         <a class="button primary" href="https://github.com/CamiloChavolS/ingenieria-datos/blob/main/README.md">Explorar el proyecto</a>
         <a class="button" href="https://github.com/CamiloChavolS/ingenieria-datos/blob/main/docs/data_governance.md">Ver controles de datos</a>
