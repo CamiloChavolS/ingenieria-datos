@@ -151,8 +151,9 @@ def filtered_data(data, industry, country, plan):
     return result
 
 
-st.title("📊 RavenStack: Plataforma de Datos y Analítica SaaS usando Pipeline")
-st.caption("Analítica de clientes y predicción de riesgo para negocios SaaS.")
+st.title("📊 Del dato crudo a las métricas claras")
+st.subheader("Inteligencia de Suscripciones y Retención de clientes en SaaS")
+st.caption("RavenStack · Analítica de clientes y predicción de riesgo para negocios SaaS.")
 
 try:
     df = load_data()

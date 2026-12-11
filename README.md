@@ -1,4 +1,8 @@
-# RavenStack: Plataforma de Datos y Analítica SaaS usando Pipeline
+# Del dato crudo a las métricas claras
+
+## Inteligencia de Suscripciones y Retención de clientes en SaaS
+
+**RavenStack** es una plataforma de datos y analítica para explorar suscripciones SaaS, retención y churn.
 
 **Autor:** Camilo Chavol Sandoval  
 **GitHub:** [@CamiloChavolS](https://github.com/CamiloChavolS)  
@@ -60,7 +64,7 @@ El objetivo de demostración es convertir archivos operacionales dispersos en in
 
 ## Origen de los datos y extracción
 
-La fuente es **SaaS Subscription & Churn Analytics Dataset**, publicado por **Rivalytics en Kaggle** ([página del dataset](https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset)). Es un conjunto **sintético** que representa las operaciones de una empresa SaaS ficticia llamada RavenStack. Los CSV no llegan como una base analítica integrada, ya que cada archivo describe una parte del negocio, usa su propia granularidad y debe relacionarse mediante claves. Los archivo de origen, el qué representan y su grano principal son:
+La fuente es **SaaS Subscription & Churn Analytics Dataset**, publicado por **Rivalytics en Kaggle** ([página del dataset](https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset)). Es un conjunto **sintético** que representa las operaciones de una empresa SaaS ficticia llamada RavenStack. Los CSV no llegan como una base analítica integrada, ya que cada archivo describe una parte del negocio, usa su propia granularidad y debe relacionarse mediante claves. Los archivos de origen, qué representan y su grano principal son:
 
 | `ravenstack_accounts.csv` | Perfil de cuenta: nombre, industria, país, plan y bandera de churn. | Una fila por cuenta (500). |
 | `ravenstack_subscriptions.csv` | Ciclos de suscripción, plan, fechas, MRR/ARR, upgrades y renovaciones. | Una fila por suscripción (5.000); una cuenta puede tener historial. |
